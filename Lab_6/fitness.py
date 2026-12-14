@@ -64,6 +64,7 @@ def get_stats(users):
 
 users = load_users_data()
 load_workouts_data(users)
+users = sorted(users, key=lambda user: len(user['workouts']), reverse=True)
 
 def main():
     get_stats(users)

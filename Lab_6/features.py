@@ -2,7 +2,7 @@ from fitness import users
 from collections import Counter
 
 def analyze_user_activity(users):
-    top_users = sorted(users, key=lambda user: len(user['workouts']), reverse=True)[:3]
+    top_users = users[:3]
     print("ТОП-3 АКТИВНЫХ ПОЛЬЗОВАТЕЛЕЙ:")
     for index in range(3):
         user  = top_users[index]
@@ -17,10 +17,11 @@ def analyze_user_activity(users):
 
 def analyze_workout_types(workouts):
     answer = []
+    answer1 = []
     if not workouts:
         print("Нет данных о тренировках")
         return answer
-    print("РАСПРЕДЕЛЕНИЕ ПО ТИПАМ ТРЕНИРОВОК:")
+    # print("РАСПРЕДЕЛЕНИЕ ПО ТИПАМ ТРЕНИРОВОК:")
     types = list()
     for workout in workouts:
         if not workout['type'] in types:
@@ -29,20 +30,25 @@ def analyze_workout_types(workouts):
 
     for type in types:
         count = sum(1 if w['type'] == type else 0 for w in workouts)
-        average_time = (sum(w['duration'] if w['type'] == type else 0 for w in workouts)) / count
-        average_calories = (sum(w['calories'] if w['type'] == type else 0 for w in workouts)) / count
+        total_time = (sum(w['duration'] if w['type'] == type else 0 for w in workouts))
+        average_time = total_time / count
+        sum_calories = (sum(w['calories'] if w['type'] == type else 0 for w in workouts))
+        average_calories = sum_calories / count
         percent = count / total_workouts * 100
+
 
         type = type[0].upper() + type[1:]
 
         answer.append((type,percent))
+        answer1.append((type,(sum_calories / total_time)))
         continue
         print('=' * 40)
         print(f"{type}: {count} тренировок ({percent:.1f}%)")
         print(f" Средняя длительность: {average_time:.0f} мин")
         print(f"Средние калории: {average_calories:.0f} ккал")
     print()
-    return answer
+    answer1 = sorted(answer1, key=lambda w: w[1], reverse=True)
+    return answer,answer1
 
 def find_user_workouts(users,user_name):
     print(f"Все тренировки пользователя {user_name}:")
@@ -64,6 +70,7 @@ def find_user_workouts(users,user_name):
                 print(f"intensity: {workout['intensity']}")
             print()
             break
+    return 0
 
 
 def analyze_user(user_name,users):
@@ -71,9 +78,10 @@ def analyze_user(user_name,users):
     for index in range(len(users)):
         if users[index]['name'] == user_name:
             pos = index
+            return sum([w['calories'] for w in users[pos]['workouts']])
     if pos == -1:
         print("Нет данных")
-        return
+        return 0
 
     total_workouts = len(users[pos]['workouts'])
     total_calories = sum(w['calories'] for w in users[pos]['workouts'])
@@ -97,8 +105,12 @@ def analyze_user(user_name,users):
     print(f"Средние калории за тренировку: {(total_calories / total_workouts):.0f}")
     print(f"Любимый тип тренировки: {favourity[0]['type']}")
 
+
+
 workouts = [w for user in users for w in user['workouts']]
-types = analyze_workout_types(workouts)
+types,calories_efficiency = analyze_workout_types(workouts)
+
+
 
 def main():
     analyze_user_activity(users)
