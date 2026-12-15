@@ -1,0 +1,4 @@
+Programmer: Volkovskaya Margarita
+CS1044 Project 5 Fall 2008 
+
+Precipitation report forBlacksburg, VA during December, 2006
