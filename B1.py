@@ -97,7 +97,6 @@ def main():
     input_data = open_file('Precip.txt')
     errors = find_errors(input_data)
     report(input_data, errors)
-
     print('Результат сохранен в файл My_Report.txt')
 
 
